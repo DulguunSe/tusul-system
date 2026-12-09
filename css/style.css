@@ -173,7 +173,11 @@ a.stat:hover { border-color: var(--border-strong); transform: translateY(-1px); 
 .stat-bad .stat-icon { background: var(--bad-weak); color: var(--bad); }
 .stat-neutral .stat-icon { background: var(--bg); color: var(--muted); }
 .stat-body { display: flex; flex-direction: column; min-width: 0; }
-.stat-num { font-size: 26px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stat { align-items: flex-start; }
+.stat-body { flex: 1; gap: 2px; }
+.stat-num { font-size: 28px; font-weight: 700; line-height: 1.15; }
+.stat-sub { font-size: 12px; color: var(--muted); }
+.stat-sub .vz-thin { margin-top: 6px; }
 .stat-num small { font-size: 15px; color: var(--muted); font-weight: 500; }
 .stat-label { font-size: 13px; color: var(--muted); }
 .stat-bad .stat-num { color: var(--bad); }
@@ -610,6 +614,100 @@ input::placeholder, textarea::placeholder { color: var(--faint); }
 .noscript { padding: 24px; text-align: center; }
 
 /* ---------- Дасан зохицох ---------- */
+/* ---------- Графикууд ---------- */
+.page-sub { color: var(--muted); font-size: 14px; }
+.dash-actions { display: flex; gap: 8px; align-items: center; }
+.chart-card { display: flex; flex-direction: column; }
+.two-col > .chart-card { align-self: stretch; }
+.chart-card .card-head { align-items: flex-start; }
+.card-title { min-width: 0; }
+.card-sub { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+.chart-body { padding: 16px 18px 14px; }
+.chart-empty { margin: 8px 0; color: var(--muted); font-size: 14px; }
+.chart-foot { margin-top: 16px; }
+.chart-foot p { margin: 6px 0 0; }
+.chart-split { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
+.chart-split h3 { margin: 0 0 10px; font-size: 14px; }
+.chart-split h3 .muted { font-weight: 400; }
+.head-stats { display: flex; gap: 16px; flex: none; }
+.head-stats span { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; }
+.head-stats strong { font-size: 18px; }
+.head-stats small { font-size: 11px; color: var(--muted); }
+
+/* Босоо багана */
+.vz-cols { display: grid; grid-template-columns: 28px minmax(0, 1fr); grid-template-rows: var(--plot-h) auto; column-gap: 6px; }
+.vz-yaxis { position: relative; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.vz-yaxis span { position: absolute; right: 0; transform: translateY(50%); line-height: 1; }
+.vz-plot { position: relative; }
+.vz-gridline { position: absolute; left: 0; right: 0; height: 1px; background: #ececf1; }
+.vz-baseline { background: #c2c2c8; }
+.vz-col-row { position: absolute; inset: 0; display: flex; align-items: flex-end; }
+.vz-col { flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; cursor: default; border-radius: 6px; outline-offset: 0; }
+.vz-col:hover, .vz-col:focus-visible { background: rgba(90, 63, 192, 0.06); }
+.vz-col-bar { position: relative; width: min(24px, 64%); background: var(--accent); border-radius: 4px 4px 0 0; }
+.vz-col:hover .vz-col-bar, .vz-col:focus-visible .vz-col-bar { background: #6d55cf; }
+.vz-col-cap { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); padding-bottom: 3px; font-size: 12px; font-weight: 600; color: var(--text); }
+.vz-xaxis { grid-column: 2; display: flex; padding-top: 6px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.vz-xaxis span { flex: 1; text-align: center; min-width: 0; white-space: nowrap; }
+
+/* Хэвтээ багана */
+.vz-hbars { display: flex; flex-direction: column; gap: 4px; }
+.vz-hbar-row { display: grid; grid-template-columns: minmax(0, 46%) minmax(0, 1fr); align-items: center; gap: 12px; padding: 5px 6px; border-radius: 6px; color: var(--text); text-decoration: none !important; }
+.vz-hbar-row:hover, .vz-hbar-row:focus-visible { background: var(--surface-2); }
+.vz-hbar-label { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vz-hbar-track { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.vz-hbar-bar { height: 14px; min-width: 2px; background: var(--accent); border-radius: 0 4px 4px 0; }
+.vz-hbar-val { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Хэсэгчилсэн мөр */
+.vz-seg { display: flex; gap: 2px; height: 28px; }
+.vz-seg-part { display: flex; align-items: center; min-width: 3px; padding: 0 8px; border-radius: 4px; font-size: 12px; font-weight: 600; overflow: visible; cursor: default; }
+.vz-seg-part:hover, .vz-seg-part:focus-visible { filter: brightness(1.08); }
+.vz-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--muted); }
+.vz-legend li, .vz-legend a { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+.vz-legend a:hover { color: var(--text); }
+.vz-swatch { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.vz-legend-n { color: var(--text); font-weight: 600; }
+
+/* Хэмжүүр */
+.vz-meters { display: flex; flex-direction: column; gap: 8px; }
+.vz-meter-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(80px, 40%) 52px; align-items: center; gap: 10px; border-radius: 6px; }
+.vz-meter-label { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vz-meter-track { height: 8px; border-radius: 999px; background: #e8e3f8; overflow: hidden; }
+.vz-meter-fill { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
+.vz-meter-val { font-size: 13px; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.side-card .vz-meter-row { grid-template-columns: minmax(0, 1fr) 64px 40px; gap: 8px; }
+.side-card .vz-meter-label { font-size: 12px; }
+.vz-thin { display: block; height: 6px; border-radius: 999px; background: #e3f4f1; overflow: hidden; }
+.vz-thin span { display: block; height: 100%; border-radius: 999px; background: #1b7a6e; }
+
+/* Шугам */
+.vz-line { display: block; width: 100%; height: auto; margin-top: 6px; overflow: visible; }
+.vz-line .vz-grid { stroke: #ececf1; stroke-width: 1; }
+.vz-line .vz-axis { stroke: #c2c2c8; stroke-width: 1; }
+.vz-line .vz-tick { font-size: 10px; fill: var(--muted); }
+.vz-line .vz-area { fill: rgba(90, 63, 192, 0.1); }
+.vz-line .vz-stroke { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.vz-line .vz-dot { fill: var(--accent); stroke: #fff; stroke-width: 2; }
+.vz-line .vz-hit { fill: transparent; }
+.vz-line .vz-pt { cursor: default; outline: none; }
+.vz-line .vz-pt:hover .vz-dot, .vz-line .vz-pt:focus .vz-dot { r: 5.5; }
+.vz-line .vz-endlabel { font-size: 11px; font-weight: 600; fill: var(--text); }
+
+/* Тайлбар ба хүснэгт */
+.vz-tip {
+  position: absolute; z-index: 60; display: flex; flex-direction: column; gap: 1px; max-width: 260px; padding: 7px 10px;
+  border-radius: 8px; background: #1b1b22; color: #fff; font-size: 12px; pointer-events: none; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+}
+.vz-tip strong { font-size: 14px; }
+.vz-tip span { color: #c9c9d3; }
+.vz-table { margin-top: 12px; font-size: 13px; }
+.vz-table summary { cursor: pointer; color: var(--muted); width: fit-content; }
+.vz-table summary:hover { color: var(--accent); }
+.vz-table .table-wrap { margin-top: 8px; }
+.table-compact th, .table-compact td { padding: 6px 10px; }
+.table .num { text-align: right; font-variant-numeric: tabular-nums; }
+
 /* ---------- Нэвтрэх, синк ---------- */
 .sync-ok .dot { background: var(--ok); }
 .sync-busy .dot { background: var(--accent); animation: sync-pulse 1.2s ease-in-out infinite; }
@@ -648,6 +746,7 @@ body.auth-gate .shell { display: block; }
   .aside-hint { display: none; }
 }
 @media (max-width: 900px) {
+  .dash-actions { display: none; }
   .shell { display: block; }
   .sidebar { display: none; }
   .mobile-bar {
@@ -683,6 +782,10 @@ body.auth-gate .shell { display: block; }
 }
 @media (max-width: 760px) {
   .choice-list { grid-template-columns: 1fr; }
+  .vz-xaxis span:nth-child(even) { visibility: hidden; }
+  .chart-card .card-head { flex-wrap: wrap; }
+  .head-stats span { align-items: flex-start; }
+  .vz-hbar-row { grid-template-columns: minmax(0, 52%) minmax(0, 1fr); }
 }
 @media (max-width: 400px) {
   .mobile-bar .sync-pill span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }

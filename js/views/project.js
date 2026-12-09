@@ -112,6 +112,17 @@
     const names = p.members.map((m) => m.name).join(', ');
 
     const mstats = S.memberStats(p);
+    const progressPts = st.meetings.filter((m) => typeof m.progressPct === 'number').map((m) => ({ date: m.date, value: m.progressPct, tip: `${U.fmtDate(m.date)} уулзалт` }));
+    const progressChart =
+      progressPts.length >= 2
+        ? `<div class="side-metric"><div class="side-metric-head"><span>Ахицын явц</span><small class="muted">уулзалт бүрээр, %</small></div>
+            ${App.charts.line({ points: progressPts, yMax: 100 })}</div>`
+        : '';
+    const scored = st.meetings.slice().reverse().find((m) => m.scores && Object.keys(m.scores).length);
+    const scoreChart = scored
+      ? `<div class="side-metric"><div class="side-metric-head"><span>Шалгуурын оноо</span><small class="muted">${U.fmtDate(scored.date)}</small></div>
+          ${App.charts.meters({ rows: S.CRITERIA.map((c) => ({ label: c.label, value: Number(scored.scores[c.key]) || 0, max: 5 })) })}</div>`
+      : '';
     const sideHtml = `
       <section class="card side-card">
         <h3 class="side-title">Үзүүлэлт</h3>
@@ -130,6 +141,8 @@
           <div class="side-metric-head"><span>Багшийн үнэлсэн ахиц</span><strong>${p.progress == null ? '—' : `${p.progress}%`}</strong></div>
           ${ui.progressBar(p.progress).replace('pct-num', 'pct-num sr-only')}
         </div>
+        ${progressChart}
+        ${scoreChart}
       </section>
       <section class="card side-card">
         <div class="side-title-row"><h3 class="side-title">Багийн гишүүд</h3><a class="small no-print" href="#/p/${p.id}/edit#members">Засах</a></div>
@@ -248,6 +261,7 @@
     const rerender = () => App.rerender();
     ui.bindTaskActions(root, rerender);
 
+    App.charts.bind(root);
     root.addEventListener('click', async (e) => {
       const el = e.target.closest('[data-action]');
       if (!el) return;
