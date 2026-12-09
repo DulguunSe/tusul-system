@@ -1,4 +1,4 @@
-/* Өгөгдлийн сан: бүх зүйл энэ хөтчийн localStorage-д хадгалагдана. Интернэтэд илгээгдэхгүй. */
+/* Өгөгдлийн сан: энэ хөтчийн localStorage-д хадгалагдана. Supabase тохируулсан бол App.cloud сервер рүү синк хийнэ. */
 (function (App) {
   'use strict';
   const U = App.util;
@@ -126,8 +126,10 @@
   function save() {
     try {
       localStorage.setItem(KEY, JSON.stringify(data));
+      if (App.cloud) App.cloud.changed();
       return true;
     } catch (e) {
+      if (App.cloud) App.cloud.changed();
       if (App.ui) {
         App.ui.toast('Хадгалж чадсангүй. Хөтчийн санах ой дүүрсэн байж магадгүй — Тохиргоо хэсгээс нөөцөө татаж авна уу.', 'error');
       }
@@ -507,6 +509,17 @@
     emit();
   }
 
+  /** Серверээс ирсэн өгөгдлөөр солих (сервер рүү буцааж илгээхгүй) */
+  function replaceData(obj) {
+    data = normalize(JSON.parse(JSON.stringify(obj || {})));
+    try {
+      localStorage.setItem(KEY, JSON.stringify(data));
+    } catch (e) {
+      /* ignore */
+    }
+    emit();
+  }
+
   function resetAll() {
     data = defaults();
     save();
@@ -554,6 +567,7 @@
     updateSettings,
     exportBackup,
     importBackup,
+    replaceData,
     resetAll,
     onChange: (fn) => listeners.add(fn),
     save,

@@ -95,8 +95,10 @@
     const d = S.data;
     const lastBackup = s.lastBackupAt ? `${U.fmtDate(s.lastBackupAt.slice(0, 10))} (${U.relDays(s.lastBackupAt.slice(0, 10))})` : 'Нөөц татаж аваагүй';
 
+    const cloudOn = App.cloud.enabled && App.cloud.signedIn();
     root.innerHTML = `
       <div class="page-head"><h1>Тохиргоо</h1></div>
+      ${App.account.settingsHtml()}
       <form class="stack" data-form novalidate>
         <section class="card card-pad">
           <h2>Ерөнхий</h2>
@@ -117,7 +119,11 @@
 
       <section class="card card-pad">
         <h2>Өгөгдөл</h2>
-        <p>Бүх тэмдэглэл <strong>зөвхөн энэ хөтөч дээр</strong> хадгалагддаг бөгөөд интернэтэд илгээгддэггүй. Хөтчийн түүх, cookie цэвэрлэх эсвэл өөр компьютер ашиглахад алга болох тул долоо хоногт нэг удаа нөөцөө татаж авна уу.</p>
+        ${
+          cloudOn
+            ? '<p>Тэмдэглэл таны бүртгэлд сервер дээр хадгалагддаг. Нэмэлт хамгаалалт болгож сард нэг удаа нөөц файл татаж, Google Drive эсвэл флаш дээр хадгалж болно.</p>'
+            : '<p>Бүх тэмдэглэл <strong>зөвхөн энэ хөтөч дээр</strong> хадгалагддаг бөгөөд интернэтэд илгээгддэггүй. Хөтчийн түүх, cookie цэвэрлэх эсвэл өөр компьютер ашиглахад алга болох тул долоо хоногт нэг удаа нөөцөө татаж авна уу.</p>'
+        }
         <p class="muted small">Одоо: ${d.projects.length} төсөл · ${d.meetings.length} уулзалт · ${d.tasks.length} даалгавар. Сүүлийн нөөц: ${U.esc(lastBackup)}</p>
         <div class="inline-actions wrap">
           <button type="button" class="btn btn-primary" data-action="backup">Нөөц татах (.json)</button>
@@ -133,6 +139,7 @@
         <button type="button" class="btn btn-danger-ghost" data-action="reset">Бүх өгөгдлийг устгах</button>
       </section>`;
 
+    App.account.bindSettings(root);
     const form = root.querySelector('[data-form]');
     form.addEventListener('submit', (e) => {
       e.preventDefault();

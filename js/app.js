@@ -41,19 +41,37 @@
       el.title = overdue ? `${overdue} хоцорсон даалгавар` : '';
     });
     const foot = document.querySelector('[data-backup-status]');
+    const C = App.cloud;
+    const cloudOn = C.enabled && C.signedIn();
     if (foot) {
-      const last = S.settings().lastBackupAt;
-      const age = last ? U.diffDays(U.today(), last.slice(0, 10)) : null;
-      const warn = S.data.meetings.length > 0 && (age === null || age >= 7);
-      foot.innerHTML = `
-        <div class="backup-line ${warn ? 'backup-warn' : ''}">
-          <span class="dot"></span>
-          <span>${last ? `Нөөцөлсөн: ${U.relDays(last.slice(0, 10))}` : 'Нөөц татаагүй'}</span>
-        </div>
-        <button type="button" class="link-btn" data-global="backup">Нөөц татах</button>
-        <p>Тэмдэглэл зөвхөн энэ хөтөч дээр хадгалагдана.</p>`;
+      if (cloudOn) {
+        foot.innerHTML = App.account.footHtml();
+      } else {
+        const last = S.settings().lastBackupAt;
+        const age = last ? U.diffDays(U.today(), last.slice(0, 10)) : null;
+        const warn = S.data.meetings.length > 0 && (age === null || age >= 7);
+        foot.innerHTML = `
+          <div class="backup-line ${warn ? 'backup-warn' : ''}">
+            <span class="dot"></span>
+            <span>${last ? `Нөөцөлсөн: ${U.relDays(last.slice(0, 10))}` : 'Нөөц татаагүй'}</span>
+          </div>
+          <button type="button" class="link-btn" data-global="backup">Нөөц татах</button>
+          <p>Тэмдэглэл зөвхөн энэ хөтөч дээр хадгалагдана.</p>
+          ${C.enabled ? '<button type="button" class="btn btn-sm btn-block side-login" data-global="login">Нэвтрэх</button>' : ''}`;
+      }
+    }
+    const pill = document.querySelector('[data-sync-pill]');
+    if (pill) {
+      const info = cloudOn ? App.account.statusInfo() : null;
+      pill.hidden = !info;
+      if (info) {
+        pill.className = `sync-pill sync-${info.tone}`;
+        pill.innerHTML = `<span class="dot"></span><span>${U.esc(info.short)}</span>`;
+        pill.title = info.label;
+      }
     }
   }
+  App.updateChrome = updateChrome;
 
   function decorateIcons() {
     document.querySelectorAll('[data-icon]').forEach((el) => {
@@ -63,9 +81,21 @@
     });
   }
 
+  let lastGate = null;
+
   function render() {
     const { path, query, anchor } = parseHash();
     const app = document.getElementById('app');
+    const gate = App.cloud.gate();
+    lastGate = gate;
+    document.body.classList.toggle('auth-gate', !!gate);
+    if (gate) {
+      const root = document.createElement('div');
+      root.className = 'view';
+      app.replaceChildren(root);
+      App.account.renderGate(root, gate);
+      return;
+    }
     let match = null;
     for (const [re, fn] of routes) {
       const m = re.exec(path);
@@ -121,6 +151,10 @@
 
   window.addEventListener('hashchange', render);
   App.store.onChange(() => App.rerender());
+  App.cloud.onStatus(() => {
+    if (App.cloud.gate() !== lastGate) render();
+    else if (!lastGate) updateChrome();
+  });
 
   document.addEventListener('DOMContentLoaded', () => {
     if (App.storageUnavailable) {
@@ -143,8 +177,13 @@
         else App.ui.pickProject();
       } else if (g.dataset.global === 'backup') {
         App.backupNow();
+      } else if (g.dataset.global === 'login') {
+        App.account.openLogin();
+      } else if (g.dataset.global === 'sync') {
+        App.cloud.syncNow();
       }
     });
     render();
+    App.cloud.start();
   });
 })(window.App);
