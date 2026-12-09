@@ -4,6 +4,6 @@
  * Өгөгдлийг Row Level Security хамгаална (supabase/schema.sql). service_role / secret түлхүүрийг ЭНД БИЧИХГҮЙ. */
 window.App = window.App || {};
 window.App.config = {
-  supabaseUrl: '',
-  supabaseKey: '',
+  supabaseUrl: 'https://arabeuyzcubzhdgiknkg.supabase.co',
+  supabaseKey: 'sb_publishable_ipA5LB-T2b77wIwpzxsHpw_9AVlRd9R',
 };
