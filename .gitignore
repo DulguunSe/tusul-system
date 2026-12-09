@@ -1,0 +1,10 @@
+# Сурагчдын хувийн мэдээлэл агуулж болзошгүй файлуудыг repo-д оруулахгүй
+*.xlsx
+*.xls
+*.csv
+*.tsv
+tusul-noots-*.json
+*.pdf
+
+.DS_Store
+Thumbs.db

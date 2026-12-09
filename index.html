@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Төслийн хяналт — уулзалтын тэмдэглэл</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%235a3fc0'/%3E%3Cpath d='M9 10h14M16 10v13' stroke='white' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/">
+      <span class="brand-mark" aria-hidden="true">Т</span>
+      <span class="brand-text"><strong>Төслийн хяналт</strong><small>Уулзалт, даалгаврын тэмдэглэл</small></span>
+    </a>
+    <nav class="nav" aria-label="Үндсэн цэс">
+      <a href="#/" data-nav="dashboard">Хянах самбар</a>
+      <a href="#/projects" data-nav="projects">Төслүүд</a>
+      <a href="#/tasks" data-nav="tasks">Даалгаврууд</a>
+      <a href="#/settings" data-nav="settings">Тохиргоо</a>
+    </nav>
+  </header>
+
+  <main id="app" tabindex="-1"></main>
+
+  <div id="modal-root"></div>
+  <div id="toast-root" aria-live="polite"></div>
+
+  <noscript><p class="noscript">Энэ програм ажиллахын тулд хөтчийн JavaScript идэвхтэй байх шаардлагатай.</p></noscript>
+
+  <script src="js/util.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/xlsx.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/views/dashboard.js"></script>
+  <script src="js/views/projects.js"></script>
+  <script src="js/views/project.js"></script>
+  <script src="js/views/meeting.js"></script>
+  <script src="js/views/tasks.js"></script>
+  <script src="js/views/import.js"></script>
+  <script src="js/views/settings.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
