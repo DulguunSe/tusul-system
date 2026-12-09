@@ -171,6 +171,36 @@
     const scoreTotal = () => S.CRITERIA.reduce((a, c) => a + (typeof state.scores[c.key] === 'number' ? state.scores[c.key] : 0), 0);
     const stages = S.stages();
 
+    // Баруун талын тойм: өмнөх уулзалт, төслийн товч
+    const prevMeeting = existing ? prevMeetings.filter((m) => `${m.date}${m.time}` <= `${existing.date}${existing.time}`).pop() : prevMeetings[prevMeetings.length - 1];
+    const clip = (t, n) => (t && t.length > n ? `${t.slice(0, n).trim()}…` : t || '');
+    const asideHtml = `
+      <aside class="meeting-aside">
+        <section class="card side-card">
+          <h3 class="side-title">${prevMeeting ? 'Өмнөх уулзалт' : 'Анхны уулзалт'}</h3>
+          ${
+            prevMeeting
+              ? `<p class="aside-date">${U.fmtDateLong(prevMeeting.date)} <small class="muted">· ${U.relDays(prevMeeting.date)}</small></p>
+                ${prevMeeting.discussion ? `<div class="aside-block"><h4>Ярилцсан</h4><p class="prose">${U.esc(clip(prevMeeting.discussion, 280))}</p></div>` : ''}
+                ${prevMeeting.blockers ? `<div class="aside-block"><h4>Бэрхшээл</h4><p class="prose">${U.esc(clip(prevMeeting.blockers, 160))}</p></div>` : ''}
+                ${!prevMeeting.discussion && !prevMeeting.blockers ? '<p class="muted small">Тэмдэглэл бичээгүй.</p>' : ''}
+                <a class="small" href="#/p/${p.id}#m-${prevMeeting.id}" target="_blank" rel="noopener">Бүтэн тэмдэглэл ↗</a>`
+              : '<p class="muted small">Энэ багтай анх уулзаж байна. Асуудал, шийдлээ тодруулж, эхний даалгавруудаа өгөөрэй.</p>'
+          }
+        </section>
+        ${
+          p.info.problem || p.info.solution || p.info.goal
+            ? `<section class="card side-card">
+                <h3 class="side-title">Төслийн санаа</h3>
+                ${p.info.problem ? `<div class="aside-block"><h4>Асуудал</h4><p class="prose">${U.esc(clip(p.info.problem, 220))}</p></div>` : ''}
+                ${p.info.solution ? `<div class="aside-block"><h4>Шийдэл</h4><p class="prose">${U.esc(clip(p.info.solution, 220))}</p></div>` : ''}
+                ${p.info.goal ? `<div class="aside-block"><h4>Жилийн зорилт</h4><p class="prose">${U.esc(clip(p.info.goal, 180))}</p></div>` : ''}
+              </section>`
+            : ''
+        }
+        <p class="muted tiny aside-hint">Ctrl + Enter — хадгалах</p>
+      </aside>`;
+
     root.innerHTML = `
       <a class="back" href="#/p/${p.id}">← ${U.esc(p.name)}</a>
       <div class="page-head">
@@ -183,6 +213,7 @@
              <button type="button" class="btn btn-sm btn-ghost" data-action="discard-draft">Ноорог устгаад шинээр эхлэх</button></div>`
           : ''
       }</div>
+      <div class="meeting-layout">
       <form class="stack" data-form novalidate>
         <section class="card card-pad">
           <h2><span class="sec-num">1</span>Уулзалт</h2>
@@ -267,7 +298,9 @@
           <a class="btn" href="#/p/${p.id}">Буцах</a>
           <button type="submit" class="btn btn-primary">Уулзалт хадгалах</button>
         </div>
-      </form>`;
+      </form>
+      ${asideHtml}
+      </div>`;
 
     const form = root.querySelector('[data-form]');
     const draftStatus = root.querySelector('[data-draft-status]');

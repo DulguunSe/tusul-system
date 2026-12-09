@@ -2,27 +2,48 @@
 <html lang="mn">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffffff">
   <title>Төслийн хяналт — уулзалтын тэмдэглэл</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%235a3fc0'/%3E%3Cpath d='M9 10h14M16 10v13' stroke='white' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="#/">
-      <span class="brand-mark" aria-hidden="true">Т</span>
-      <span class="brand-text"><strong>Төслийн хяналт</strong><small>Уулзалт, даалгаврын тэмдэглэл</small></span>
-    </a>
-    <nav class="nav" aria-label="Үндсэн цэс">
-      <a href="#/" data-nav="dashboard">Хянах самбар</a>
-      <a href="#/projects" data-nav="projects">Төслүүд</a>
-      <a href="#/tasks" data-nav="tasks">Даалгаврууд</a>
-      <a href="#/settings" data-nav="settings">Тохиргоо</a>
-    </nav>
-  </header>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Үндсэн цэс">
+      <a class="brand" href="#/">
+        <span class="brand-mark" aria-hidden="true">Т</span>
+        <span class="brand-text"><strong>Төслийн хяналт</strong><small>Уулзалтын тэмдэглэл</small></span>
+      </a>
+      <button type="button" class="btn btn-primary btn-block" data-global="new-meeting" data-icon="plus">Уулзалт тэмдэглэх</button>
+      <nav class="side-nav">
+        <a href="#/" data-nav="dashboard" data-icon="home">Хянах самбар</a>
+        <a href="#/projects" data-nav="projects" data-icon="folder">Төслүүд <span class="nav-count" data-count="projects"></span></a>
+        <a href="#/tasks" data-nav="tasks" data-icon="check">Даалгаврууд <span class="nav-count nav-count-bad" data-count="overdue"></span></a>
+        <a href="#/settings" data-nav="settings" data-icon="gear">Тохиргоо</a>
+      </nav>
+      <div class="side-foot" data-backup-status></div>
+    </aside>
 
-  <main id="app" tabindex="-1"></main>
+    <div class="content">
+      <header class="mobile-bar">
+        <a class="brand" href="#/">
+          <span class="brand-mark" aria-hidden="true">Т</span>
+          <span class="brand-text"><strong>Төслийн хяналт</strong></span>
+        </a>
+        <button type="button" class="btn btn-primary btn-sm" data-global="new-meeting" data-icon="plus">Уулзалт</button>
+      </header>
+      <main id="app" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <nav class="tabbar" aria-label="Үндсэн цэс">
+    <a href="#/" data-nav="dashboard" data-icon="home">Самбар</a>
+    <a href="#/projects" data-nav="projects" data-icon="folder">Төслүүд</a>
+    <a href="#/tasks" data-nav="tasks" data-icon="check">Даалгавар <span class="nav-count nav-count-bad" data-count="overdue"></span></a>
+    <a href="#/settings" data-nav="settings" data-icon="gear">Тохиргоо</a>
+  </nav>
 
   <div id="modal-root"></div>
   <div id="toast-root" aria-live="polite"></div>

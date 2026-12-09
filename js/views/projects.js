@@ -6,7 +6,13 @@
   const ui = App.ui;
   App.views = App.views || {};
 
-  const listState = { q: '', status: 'active', stage: 'all', sort: 'risk' };
+  const listState = { q: '', status: 'active', stage: 'all', sort: 'risk', view: (() => {
+      try {
+        return localStorage.getItem('tusul:view') || 'cards';
+      } catch (_) {
+        return 'cards';
+      }
+    })() };
 
   App.views.projects = (root, params) => {
     if (params.sort) listState.sort = params.sort;
@@ -51,6 +57,10 @@
           <option value="next"${listState.sort === 'next' ? ' selected' : ''}>Дараагийн уулзалтаар</option>
           <option value="name"${listState.sort === 'name' ? ' selected' : ''}>Нэрээр</option>
         </select></label>
+        <div class="view-toggle" role="group" aria-label="Харагдац">
+          <button type="button" class="icon-btn" data-view="cards" aria-pressed="${listState.view === 'cards'}" aria-label="Картаар" title="Картаар">${ui.icon.grid}</button>
+          <button type="button" class="icon-btn" data-view="table" aria-pressed="${listState.view === 'table'}" aria-label="Хүснэгтээр" title="Хүснэгтээр">${ui.icon.list}</button>
+        </div>
       </div>
       <div data-list></div>`;
 
@@ -73,6 +83,29 @@
 
       if (!rows.length) {
         listEl.innerHTML = ui.empty('Шүүлтүүрт тохирох төсөл алга', 'Хайлт эсвэл шүүлтүүрээ өөрчилнө үү.', '<button type="button" class="btn" data-action="clear-filters">Шүүлтүүр арилгах</button>');
+        return;
+      }
+      if (listState.view === 'cards') {
+        listEl.innerHTML = `<div class="pgrid">${rows
+          .map(({ p, st }) => {
+            const tone = p.status !== 'active' ? 'neutral' : st.health.level === 2 ? 'bad' : st.health.level === 1 ? 'warn' : st.health.fresh ? 'neutral' : 'ok';
+            return `<a class="pcard pcard-${tone}" href="#/p/${p.id}">
+              <div class="pcard-top">
+                ${p.status === 'active' ? ui.healthBadge(st.health) : ui.statusBadge(p.status)}
+                ${p.info.cls ? `<span class="muted small">${U.esc(p.info.cls)}</span>` : ''}
+              </div>
+              <h3 class="pcard-title">${U.esc(p.name)}</h3>
+              <div class="pcard-members">${ui.avatars(p.members)}</div>
+              <div class="pcard-stage">${ui.stageBar(p.stage)}<span class="small muted">${U.esc(ui.stageLabel(p.stage))}</span></div>
+              <dl class="pcard-facts">
+                <div><dt>Сүүлд</dt><dd>${st.last ? U.relDays(st.last.date) : '—'}</dd></div>
+                <div><dt>Дараагийн</dt><dd class="${st.nextMissed ? 'text-bad' : ''}">${st.next ? U.fmtShort(st.next) : '—'}</dd></div>
+                <div><dt>Даалгавар</dt><dd>${st.open}${st.overdue ? ` <span class="text-bad">(${st.overdue}!)</span>` : ''}</dd></div>
+                <div><dt>Гүйцэтгэл</dt><dd>${st.completion == null ? '—' : `${Math.round(st.completion * 100)}%`}</dd></div>
+              </dl>
+            </a>`;
+          })
+          .join('')}</div>`;
         return;
       }
       listEl.innerHTML = `
@@ -108,6 +141,18 @@
       renderList();
     });
     root.addEventListener('click', (e) => {
+      const vb = e.target.closest('[data-view]');
+      if (vb) {
+        listState.view = vb.dataset.view;
+        try {
+          localStorage.setItem('tusul:view', listState.view);
+        } catch (_) {
+          /* ignore */
+        }
+        root.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === vb)));
+        renderList();
+        return;
+      }
       if (e.target.closest('[data-action="clear-filters"]')) {
         Object.assign(listState, { q: '', status: 'all', stage: 'all' });
         App.rerender();

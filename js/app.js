@@ -26,6 +26,43 @@
 
   let lastPath = null;
 
+  /** Хажуугийн цэсний тоо, нөөцийн төлөв */
+  function updateChrome() {
+    const S = App.store;
+    const U = App.util;
+    const active = S.projects().filter((p) => p.status === 'active');
+    const activeIds = new Set(active.map((p) => p.id));
+    const overdue = S.data.tasks.filter((t) => activeIds.has(t.projectId) && S.isOverdue(t)).length;
+    document.querySelectorAll('[data-count="projects"]').forEach((el) => {
+      el.textContent = active.length || '';
+    });
+    document.querySelectorAll('[data-count="overdue"]').forEach((el) => {
+      el.textContent = overdue || '';
+      el.title = overdue ? `${overdue} хоцорсон даалгавар` : '';
+    });
+    const foot = document.querySelector('[data-backup-status]');
+    if (foot) {
+      const last = S.settings().lastBackupAt;
+      const age = last ? U.diffDays(U.today(), last.slice(0, 10)) : null;
+      const warn = S.data.meetings.length > 0 && (age === null || age >= 7);
+      foot.innerHTML = `
+        <div class="backup-line ${warn ? 'backup-warn' : ''}">
+          <span class="dot"></span>
+          <span>${last ? `Нөөцөлсөн: ${U.relDays(last.slice(0, 10))}` : 'Нөөц татаагүй'}</span>
+        </div>
+        <button type="button" class="link-btn" data-global="backup">Нөөц татах</button>
+        <p>Тэмдэглэл зөвхөн энэ хөтөч дээр хадгалагдана.</p>`;
+    }
+  }
+
+  function decorateIcons() {
+    document.querySelectorAll('[data-icon]').forEach((el) => {
+      if (el.querySelector(':scope > svg')) return;
+      const icon = App.ui.icon[el.dataset.icon];
+      if (icon) el.insertAdjacentHTML('afterbegin', icon);
+    });
+  }
+
   function render() {
     const { path, query, anchor } = parseHash();
     const app = document.getElementById('app');
@@ -55,6 +92,7 @@
       console.error(e);
       root.innerHTML = App.ui.empty('Алдаа гарлаа', `Хуудсыг харуулж чадсангүй: ${e.message}`, '<a class="btn" href="#/">Хянах самбар руу очих</a>');
     }
+    updateChrome();
     const pathChanged = path !== lastPath;
     lastPath = path;
     if (anchor) {
@@ -94,6 +132,19 @@
     if (navigator.storage && navigator.storage.persist) {
       navigator.storage.persist().catch(() => {});
     }
+    decorateIcons();
+    document.addEventListener('click', (e) => {
+      const g = e.target.closest('[data-global]');
+      if (!g) return;
+      if (g.dataset.global === 'new-meeting') {
+        // Төслийн хуудсан дээр байвал шууд тэр төслийн уулзалт руу
+        const m = /^\/p\/([^/]+)/.exec(parseHash().path);
+        if (m && App.store.project(m[1])) location.hash = `#/p/${m[1]}/meeting/new`;
+        else App.ui.pickProject();
+      } else if (g.dataset.global === 'backup') {
+        App.backupNow();
+      }
+    });
     render();
   });
 })(window.App);

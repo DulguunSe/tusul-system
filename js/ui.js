@@ -116,6 +116,47 @@
   ui.icon = {
     edit: svg('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>'),
     trash: svg('<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/>'),
+    home: svg('<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>'),
+    folder: svg('<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5Z"/>'),
+    check: svg('<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8 12 3 3 5-6"/>'),
+    gear: svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>'),
+    plus: svg('<path d="M12 5v14M5 12h14"/>'),
+    calendar: svg('<rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>'),
+    alert: svg('<path d="M12 3 2 20h20Z"/><path d="M12 10v4M12 17.5v.01"/>'),
+    clock: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+    users: svg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M21.5 20a6.5 6.5 0 0 0-4-6"/>'),
+    grid: svg('<rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/>'),
+    list: svg('<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>'),
+    note: svg('<path d="M6 3h9l4 4v14H6Z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>'),
+  };
+
+  /* ---------- Аватар ---------- */
+  const AV_COLORS = ['#5a3fc0', '#1b7a6e', '#b4541a', '#2563a8', '#9b2c6f', '#4d7c0f', '#7c4a1e'];
+  ui.initials = (name) => {
+    const clean = String(name || '').replace(/^[А-ЯӨҮЁA-Z]\.\s*/u, '').trim() || String(name || '?');
+    const parts = clean.split(/\s+/).filter(Boolean);
+    return (parts.length > 1 ? parts[0][0] + parts[1][0] : clean.slice(0, 2)).toUpperCase();
+  };
+  ui.avatar = (name, size) => {
+    let h = 0;
+    for (const ch of String(name || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    const c = AV_COLORS[h % AV_COLORS.length];
+    return `<span class="avatar${size ? ` avatar-${size}` : ''}" style="--av:${c}" title="${U.esc(name)}" aria-hidden="true">${U.esc(ui.initials(name))}</span>`;
+  };
+  ui.avatars = (members, max = 4) => {
+    if (!members.length) return '<span class="muted small">Гишүүн бүртгээгүй</span>';
+    const shown = members.slice(0, max).map((m) => ui.avatar(m.name)).join('');
+    const more = members.length > max ? `<span class="avatar avatar-more">+${members.length - max}</span>` : '';
+    return `<span class="avatar-stack" aria-label="${U.esc(members.map((m) => m.name).join(', '))}">${shown}${more}</span>`;
+  };
+
+  /** Үе шатын хэрчмэл шугам */
+  ui.stageBar = (current) => {
+    const st = S.stages();
+    const idx = Math.min(Math.max(0, current || 0), st.length - 1);
+    return `<div class="stage-bar" role="img" aria-label="Үе шат ${idx + 1}/${st.length}: ${U.esc(st[idx])}">${st
+      .map((_, i) => `<span class="${i < idx ? 'seg-past' : i === idx ? 'seg-cur' : ''}"></span>`)
+      .join('')}</div>`;
   };
 
   /* ---------- Тэмдэглэгээ ---------- */

@@ -111,21 +111,45 @@
     const st = S.projectStats(p);
     const names = p.members.map((m) => m.name).join(', ');
 
-    const statsHtml = `
-      <div class="kv-grid">
-        <div class="kv"><span class="kv-k">Уулзалт</span><span class="kv-v">${st.count}</span></div>
-        <div class="kv"><span class="kv-k">Сүүлийн уулзалт</span><span class="kv-v">${st.last ? `${U.fmtDate(st.last.date)}<small>${U.relDays(st.last.date)}</small>` : '—'}</span></div>
-        <div class="kv"><span class="kv-k">Дараагийн уулзалт</span><span class="kv-v ${st.nextMissed ? 'text-bad' : ''}">${st.next ? `${U.fmtDate(st.next)}<small>${U.relDays(st.next)}</small>` : '—'}</span></div>
-        <div class="kv"><span class="kv-k">Нээлттэй даалгавар</span><span class="kv-v">${st.open}${st.overdue ? `<small class="text-bad">${st.overdue} хоцорсон</small>` : ''}</span></div>
-        <div class="kv"><span class="kv-k">Даалгаврын гүйцэтгэл</span><span class="kv-v">${ui.pctBar(st.completion)}<small>${st.done}/${st.eligible} хийгдсэн${st.carry ? ` · ${st.carry} удаа шилжсэн` : ''}</small></span></div>
-        <div class="kv"><span class="kv-k">Багшийн үнэлсэн ахиц</span><span class="kv-v">${ui.progressBar(p.progress)}</span></div>
-      </div>`;
+    const mstats = S.memberStats(p);
+    const sideHtml = `
+      <section class="card side-card">
+        <h3 class="side-title">Үзүүлэлт</h3>
+        <dl class="side-kv">
+          <div><dt>Уулзалт</dt><dd>${st.count}</dd></div>
+          <div><dt>Сүүлийн уулзалт</dt><dd>${st.last ? `${U.fmtDate(st.last.date)} <small>${U.relDays(st.last.date)}</small>` : '—'}</dd></div>
+          <div><dt>Дараагийн уулзалт</dt><dd class="${st.nextMissed ? 'text-bad' : ''}">${st.next ? `${U.fmtDate(st.next)} <small>${U.relDays(st.next)}</small>` : '—'}</dd></div>
+          <div><dt>Нээлттэй даалгавар</dt><dd>${st.open}${st.overdue ? ` <small class="text-bad">${st.overdue} хоцорсон</small>` : ''}</dd></div>
+        </dl>
+        <div class="side-metric">
+          <div class="side-metric-head"><span>Даалгаврын гүйцэтгэл</span><strong>${st.completion == null ? '—' : `${Math.round(st.completion * 100)}%`}</strong></div>
+          ${ui.pctBar(st.completion).replace('pct-num', 'pct-num sr-only')}
+          <small class="muted">${st.done}/${st.eligible} хийгдсэн${st.carry ? ` · ${st.carry} удаа шилжсэн` : ''}</small>
+        </div>
+        <div class="side-metric">
+          <div class="side-metric-head"><span>Багшийн үнэлсэн ахиц</span><strong>${p.progress == null ? '—' : `${p.progress}%`}</strong></div>
+          ${ui.progressBar(p.progress).replace('pct-num', 'pct-num sr-only')}
+        </div>
+      </section>
+      <section class="card side-card">
+        <div class="side-title-row"><h3 class="side-title">Багийн гишүүд</h3><a class="small no-print" href="#/p/${p.id}/edit#members">Засах</a></div>
+        ${
+          mstats.length
+            ? `<ul class="member-list">${mstats
+                .map(
+                  (x) => `<li>${ui.avatar(x.member.name)}<span class="member-main"><strong>${U.esc(x.member.name)}</strong><small class="muted">${U.esc(x.member.role || x.member.cls || '')}</small></span>
+                  <span class="member-att ${x.attendance != null && x.attendance < 0.7 ? 'text-bad' : ''}" title="Ирц">${x.attendance == null ? '—' : `${Math.round(x.attendance * 100)}%`}</span></li>`
+                )
+                .join('')}</ul><p class="muted tiny">Баруун талын тоо — ирцийн хувь</p>`
+            : `<p class="muted small">Гишүүн бүртгээгүй. <a href="#/p/${p.id}/edit#members">Нэмэх</a></p>`
+        }
+      </section>`;
 
     let tabHtml = '';
     if (tab === 'meetings') {
       const ms = st.meetings.slice().reverse();
       tabHtml = ms.length
-        ? ms.map((m) => meetingCard(p, m, st.meetings.indexOf(m))).join('')
+        ? `<div class="timeline">${ms.map((m) => `<div class="tl-item"><span class="tl-dot"></span>${meetingCard(p, m, st.meetings.indexOf(m))}</div>`).join('')}</div>`
         : ui.empty('Уулзалт тэмдэглээгүй байна', 'Багтай уулзсан бүрдээ юу ярилцсан, ямар даалгавар өгснөө тэмдэглээрэй.', `<a class="btn btn-primary" href="#/p/${p.id}/meeting/new">+ Анхны уулзалтаа тэмдэглэх</a>`);
     } else if (tab === 'tasks') {
       const ts = S.tasksOf(p.id);
@@ -191,26 +215,35 @@
 
     root.innerHTML = `
       <a class="back no-print" href="#/projects">← Төслүүд</a>
-      <div class="page-head">
-        <div>
-          <h1>${U.esc(p.name)} ${p.status === 'active' ? ui.healthBadge(st.health) : ui.statusBadge(p.status)}</h1>
-          <p class="muted">${U.esc(names || 'Гишүүн бүртгээгүй')}${p.info.cls ? ` · ${U.esc(p.info.cls)}` : ''}</p>
-          ${st.health.reasons.length && p.status === 'active' ? `<p class="small text-warn">${U.esc(st.health.reasons.join(' · '))}</p>` : ''}
+      <section class="card hero">
+        <div class="hero-top">
+          <div class="hero-main">
+            <div class="hero-meta">${p.status === 'active' ? ui.healthBadge(st.health) : ui.statusBadge(p.status)}${p.info.cls ? `<span class="muted small">${U.esc(p.info.cls)}</span>` : ''}${
+              p.info.solutionType ? `<span class="muted small">· ${U.esc(p.info.solutionType)}</span>` : ''
+            }</div>
+            <h1>${U.esc(p.name)}</h1>
+            <div class="hero-members">${ui.avatars(p.members, 6)}<span class="muted small">${U.esc(names)}</span></div>
+            ${st.health.reasons.length && p.status === 'active' ? `<p class="hero-warn">${ui.icon.alert}<span>${U.esc(st.health.reasons.join(' · '))}</span></p>` : ''}
+          </div>
+          <div class="page-actions no-print">
+            <a class="btn" href="#/p/${p.id}/report">Тайлан</a>
+            <a class="btn" href="#/p/${p.id}/edit">Засах</a>
+            <a class="btn btn-primary" href="#/p/${p.id}/meeting/new">${ui.icon.plus}Уулзалт тэмдэглэх</a>
+          </div>
         </div>
-        <div class="page-actions no-print">
-          <a class="btn" href="#/p/${p.id}/report">Тайлан</a>
-          <a class="btn" href="#/p/${p.id}/edit">Засах</a>
-          <a class="btn btn-primary" href="#/p/${p.id}/meeting/new">+ Уулзалт тэмдэглэх</a>
+        <div class="stepper-wrap">${ui.stepper(p.stage, true)}</div>
+      </section>
+      <div class="detail-grid">
+        <div class="detail-main">
+          <nav class="tabs no-print" aria-label="Төслийн хэсгүүд">${TABS.map(
+            ([k, l]) => `<a href="#/p/${p.id}/${k}" class="tab" ${k === tab ? 'aria-current="page"' : ''}>${l}${
+              k === 'meetings' ? ` <span>${st.count}</span>` : k === 'tasks' ? ` <span>${st.open}</span>` : k === 'members' ? ` <span>${p.members.length}</span>` : ''
+            }</a>`
+          ).join('')}</nav>
+          <div class="tab-body">${tabHtml}</div>
         </div>
-      </div>
-      <div class="stepper-wrap">${ui.stepper(p.stage, true)}</div>
-      ${statsHtml}
-      <nav class="tabs no-print" aria-label="Төслийн хэсгүүд">${TABS.map(
-        ([k, l]) => `<a href="#/p/${p.id}/${k}" class="tab" ${k === tab ? 'aria-current="page"' : ''}>${l}${
-          k === 'meetings' ? ` <span>${st.count}</span>` : k === 'tasks' ? ` <span>${st.open}</span>` : k === 'members' ? ` <span>${p.members.length}</span>` : ''
-        }</a>`
-      ).join('')}</nav>
-      <div class="tab-body">${tabHtml}</div>`;
+        <aside class="detail-side">${sideHtml}</aside>
+      </div>`;
 
     const rerender = () => App.rerender();
     ui.bindTaskActions(root, rerender);
